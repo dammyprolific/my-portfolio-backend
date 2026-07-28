@@ -19,9 +19,12 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 # Comma separated list, e.g. "myapi.onrender.com,www.mydomain.com"
-# Default to localhost for local development so runserver works even when DEBUG is False.
+# Default to localhost for local development and the current Render hostname for deployment.
 ALLOWED_HOSTS = [
-    h.strip() for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()
+    h.strip() for h in os.environ.get(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1,my-portfolio-backend-1-cchu.onrender.com'
+    ).split(',') if h.strip()
 ]
 # Render always knows its own external hostname — trust it automatically.
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
@@ -162,6 +165,10 @@ if DEBUG and not CORS_ALLOWED_ORIGINS:
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _cors_env.split(',') if o.strip()]
 if RENDER_EXTERNAL_HOSTNAME:
     CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+
+render_host = 'my-portfolio-backend-1-cchu.onrender.com'
+if render_host not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{render_host}')
 
 
 # --- Security hardening (only meaningfully active when DEBUG=False) ---
