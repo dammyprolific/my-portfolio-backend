@@ -1,4 +1,6 @@
-from rest_framework import viewsets
+from rest_framework import mixins, status, viewsets
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 from .models import Projects, Skill, Experience, Education, ContactMessage
 from .serializers import (
     ProjectSerializer,
@@ -29,6 +31,15 @@ class EducationViewSet(viewsets.ModelViewSet):
     serializer_class = EducationSerializer
 
 
-class ContactMessageViewSet(viewsets.ModelViewSet):
-    queryset = ContactMessage.objects.all()
+class ContactMessageViewSet(mixins.CreateModelMixin,
+                            mixins.ListModelMixin,
+                            viewsets.GenericViewSet):
+    queryset = ContactMessage.objects.all().order_by('-created_at')
     serializer_class = ContactMessageSerializer
+    permission_classes = [AllowAny]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)

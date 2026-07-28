@@ -167,7 +167,8 @@ if RENDER_EXTERNAL_HOSTNAME:
 # --- Security hardening (only meaningfully active when DEBUG=False) ---
 
 if not DEBUG:
-    SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'True') == 'True'
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    ssl_redirect = os.environ.get('SECURE_SSL_REDIRECT', 'False') == 'True'
+    SECURE_SSL_REDIRECT = ssl_redirect
+    SESSION_COOKIE_SECURE = ssl_redirect
+    CSRF_COOKIE_SECURE = ssl_redirect
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
